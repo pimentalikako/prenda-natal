@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Uma prenda para ti 🎁</title>
+  <meta name="description" content="Alguém deixou uma pequena surpresa para ti." />
+  <meta property="og:title" content="Uma prenda para ti 🎁" />
+  <meta property="og:description" content="Alguém deixou uma pequena surpresa para ti." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#091326" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
+  <style>
+    :root {
+      --bg-deep: #071022;
+      --bg-mid: #0d1b36;
+      --bg-card: rgba(15, 29, 58, 0.78);
+      --gold: #e6c27a;
+      --gold-soft: #f5dda3;
+      --red: #c93b3b;
+      --red-bright: #df4f4f;
+      --white: #f8fafc;
+      --muted: #cbd5e1;
+      --paper: #fffdf7;
+      --paper-ink: #2c2420;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-cursive: "Segoe Script", "Bradley Hand", "Apple Chancery", "Brush Script MT", "Snell Roundhand", cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--white);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(230, 194, 122, 0.12), transparent 52%),
+        radial-gradient(circle at 80% 85%, rgba(201, 59, 59, 0.12), transparent 48%),
+        linear-gradient(170deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #122447 100%);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Luzinhas de Natal no topo */
+    .lights-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .lights-wire {
+      position: absolute;
+      top: -14px;
+      left: -4%;
+      width: 108%;
+      height: 28px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 50%;
+    }
+
+    .lights-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 8px 12px 0;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 60% 60%;
+      position: relative;
+      animation: gentleGlow 3.8s ease-in-out infinite;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 5px;
+      background: #3b4254;
+      border-radius: 2px;
+    }
+
+    .bulb.gold {
+      background: #f5d78e;
+      box-shadow: 0 2px 12px rgba(245, 215, 142, 0.65);
+      animation-delay: 0s;
+    }
+
+    .bulb.red {
+      background: #e55353;
+      box-shadow: 0 2px 12px rgba(229, 83, 83, 0.65);
+      animation-delay: 1.1s;
+    }
+
+    .bulb.warm {
+      background: #fff4d6;
+      box-shadow: 0 2px 12px rgba(255, 244, 214, 0.65);
+      animation-delay: 2.2s;
+    }
+
+    .bulb.green {
+      background: #5ebd8a;
+      box-shadow: 0 2px 12px rgba(94, 189, 138, 0.6);
+      animation-delay: 1.6s;
+    }
+
+    @keyframes gentleGlow {
+      0%, 100% { opacity: 0.52; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+
+    /* Botão discreto de música */
+    .music-btn {
+      position: fixed;
+      top: 48px;
+      right: 14px;
+      z-index: 20;
+      background: rgba(15, 29, 58, 0.72);
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      color: var(--gold-soft);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .music-btn:hover {
+      background: rgba(25, 45, 85, 0.85);
+      border-color: var(--gold);
+    }
+
+    .music-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Contentor principal */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 18px 34px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid rgba(230, 194, 122, 0.22);
+      border-radius: var(--radius);
+      padding: 30px 22px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      animation: fadeSlideIn 0.55s ease forwards;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    h1, h2 {
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--white);
+    }
+
+    p {
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* Ecrã de Entrada / Cadeado */
+    .lock-wrap {
+      width: 96px;
+      height: 106px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-svg {
+      width: 84px;
+      height: 94px;
+      filter: drop-shadow(0 8px 18px rgba(230, 194, 122, 0.28));
+      transition: transform 0.35s ease;
+    }
+
+    #lock-shackle {
+      transform-origin: 27px 42px;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .lock-open #lock-shackle {
+      transform: translateY(-10px) rotate(-26deg);
+    }
+
+    .shake {
+      animation: shakeAnim 0.45s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px) rotate(-3deg); }
+      40% { transform: translateX(9px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+    }
+
+    .entry-title {
+      font-size: 1.25rem;
+      margin-bottom: 18px;
+      color: var(--gold-soft);
+    }
+
+    .test-badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(230, 194, 122, 0.16);
+      border: 1px solid rgba(230, 194, 122, 0.4);
+      color: var(--gold-soft);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(230, 194, 122, 0.32);
+      background: rgba(7, 16, 34, 0.72);
+      color: var(--white);
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pass-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(230, 194, 122, 0.18);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-bright) 100%);
+      color: var(--white);
+      font-size: 1.02rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(201, 59, 59, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 24px rgba(201, 59, 59, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4a652 0%, #efd08a 100%);
+      color: #1f1608;
+      box-shadow: 0 8px 20px rgba(230, 194, 122, 0.3);
+    }
+
+    .feedback-msg {
+      margin-top: 14px;
+      min-height: 24px;
+      font-size: 0.96rem;
+      color: var(--gold-soft);
+      font-weight: 500;
+    }
+
+    .feedback-msg.error {
+      color: #fca5a5;
+    }
+
+    /* Contagem decrescente */
+    .countdown-box {
+      margin-top: 16px;
+      padding: 14px 10px;
+      border-radius: 16px;
+      background: rgba(7, 16, 34, 0.55);
+      border: 1px solid rgba(230, 194, 122, 0.22);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .cd-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+
+    .cd-num {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Etapa 1: Prenda */
+    .gift-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin: 10px auto 18px;
+      display: block;
+      padding: 10px;
+      animation: giftPulse 2.6s ease-in-out infinite;
+      transition: transform 0.3s ease;
+    }
+
+    .gift-btn:hover {
+      transform: scale(1.05);
+    }
+
+    @keyframes giftPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.055); }
+    }
+
+    .gift-svg {
+      width: 156px;
+      height: 156px;
+      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.45));
+    }
+
+    #gift-lid {
+      transform-origin: 30px 64px;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+    }
+
+    .gift-opened {
+      animation: none !important;
+    }
+
+    .gift-opened #gift-lid {
+      transform: translate(-10px, -36px) rotate(-22deg);
+      opacity: 0.15;
+    }
+
+    .greeting-title {
+      font-size: 1.35rem;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
+
+    /* Etapa 2: Quiz */
+    .progress-wrap {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--red-bright), var(--gold));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .quiz-question {
+      font-size: 1.22rem;
+      margin-bottom: 18px;
+      color: var(--white);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 15px;
+      border: 1px solid rgba(230, 194, 122, 0.25);
+      background: rgba(7, 16, 34, 0.62);
+      color: var(--white);
+      font-size: 0.98rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--gold);
+      background: rgba(230, 194, 122, 0.12);
+    }
+
+    .quiz-opt:active {
+      transform: scale(0.985);
+    }
+
+    .quiz-opt.selected {
+      border-color: var(--gold);
+      background: rgba(230, 194, 122, 0.24);
+      box-shadow: 0 0 18px rgba(230, 194, 122, 0.25);
+    }
+
+    /* Etapa 3: Resultado + Envelope */
+    .result-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(230, 194, 122, 0.16);
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      color: var(--gold-soft);
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 1.28rem;
+      color: var(--gold-soft);
+      margin-bottom: 10px;
+    }
+
+    .result-desc {
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+    }
+
+    .envelope-prompt {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .envelope-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin: 10px auto 8px;
+      display: block;
+      animation: envelopeWobble 2.8s ease-in-out infinite;
+    }
+
+    @keyframes envelopeWobble {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(2.5deg) translateY(-5px); }
+    }
+
+    .envelope-label {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--gold-soft);
+    }
+
+    /* Etapa 4: Carta com animação de abertura */
+    .letter-stage {
+      perspective: 1000px;
+    }
+
+    .envelope-anim-box {
+      position: relative;
+      width: 240px;
+      height: 150px;
+      margin: 0 auto 14px;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: #b93333;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .env-paper-preview {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      height: 118px;
+      background: var(--paper);
+      border-radius: 8px;
+      transition: transform 0.7s ease 0.28s;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 120px solid transparent;
+      border-right: 120px solid transparent;
+      border-top: 84px solid #d14545;
+      transform-origin: top center;
+      transition: transform 0.55s ease;
+      z-index: 3;
+    }
+
+    .env-front {
+      position: absolute;
+      inset: 0;
+      border-left: 120px solid #a82c2c;
+      border-right: 120px solid #a82c2c;
+      border-bottom: 78px solid #962525;
+      border-top: 72px solid transparent;
+      border-radius: 12px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .envelope-anim-box.opening .env-flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    .envelope-anim-box.opening .env-paper-preview {
+      transform: translateY(-48px);
+    }
+
+    .letter-paper {
+      background: var(--paper);
+      color: var(--paper-ink);
+      border-radius: 16px;
+      padding: 26px 22px;
+      text-align: left;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(230, 194, 122, 0.55);
+      font-family: var(--font-cursive);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .letter-paper.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-paper p {
+      color: var(--paper-ink);
+      font-size: 1.08rem;
+      line-height: 1.72;
+      margin-bottom: 14px;
+    }
+
+    .letter-greeting {
+      font-size: 1.26rem !important;
+      font-weight: 700;
+      color: #8f2323 !important;
+    }
+
+    .letter-sign {
+      margin-top: 18px;
+      text-align: right;
+      font-size: 1.18rem !important;
+      font-weight: 700;
+      color: #8f2323 !important;
+      margin-bottom: 0 !important;
+    }
+
+    .letter-actions {
+      margin-top: 18px;
+    }
+
+    /* Etapa 5: Final */
+    .final-title {
+      font-size: 2.2rem;
+      color: var(--gold-soft);
+      text-shadow: 0 4px 22px rgba(230, 194, 122, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .final-sub {
+      font-size: 1.04rem;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 600px) {
+      .card {
+        padding: 36px 32px;
+      }
+      .entry-title {
+        font-size: 1.38rem;
+      }
+      .final-title {
+        font-size: 2.6rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb, .gift-btn, .envelope-btn {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <header class="lights-bar" aria-hidden="true">
+    <div class="lights-wire"></div>
+    <div class="lights-row">
+      <span class="bulb gold"></span>
+      <span class="bulb red"></span>
+      <span class="bulb warm"></span>
+      <span class="bulb green"></span>
+      <span class="bulb gold"></span>
+      <span class="bulb red"></span>
+      <span class="bulb warm"></span>
+      <span class="bulb green"></span>
+      <span class="bulb gold"></span>
+      <span class="bulb red"></span>
+    </div>
+  </header>
+
+  <button id="music-toggle" class="music-btn" type="button" aria-label="Ligar ou desligar música de Natal">
+    <span id="music-icon">🎵</span>
+    <span id="music-label">Música</span>
+  </button>
+
+  <main class="stage">
+    <!-- ECRÃ DE ENTRADA -->
+    <section id="screen-entry" class="card">
+      <div id="test-badge" class="test-badge hidden">Modo de teste ativo</div>
+
+      <div class="lock-wrap" id="lock-wrap">
+        <svg class="lock-svg" viewBox="0 0 84 94" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path id="lock-shackle" d="M24 42V29C24 19.0589 32.0589 11 42 11C51.9411 11 60 19.0589 60 29V42" stroke="#F5DDA3" stroke-width="7" stroke-linecap="round"/>
+          <rect x="14" y="40" width="56" height="44" rx="12" fill="url(#goldGrad)"/>
+          <circle cx="42" cy="59" r="5.5" fill="#4A320C"/>
+          <path d="M40 62H44L45.5 73H38.5L40 62Z" fill="#4A320C"/>
+          <defs>
+            <linearGradient id="goldGrad" x1="14" y1="40" x2="70" y2="84" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#F7E2A8"/>
+              <stop offset="1" stop-color="#CFA048"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <h1 class="entry-title">Para abrir a tua prenda precisas da palavra-passe 🎄</h1>
+
+      <form id="pass-form" class="input-group" autocomplete="off">
+        <input
+          id="pass-input"
+          class="pass-input"
+          type="text"
+          placeholder="Escreve aqui a palavra-passe..."
+          aria-label="Palavra-passe"
+          required
+        />
+        <button id="open-btn" class="btn-primary" type="submit">Abrir</button>
+      </form>
+
+      <div id="feedback-msg" class="feedback-msg" role="status" aria-live="polite"></div>
+
+      <div id="countdown-box" class="countdown-box hidden">
+        <div class="countdown-grid">
+          <div class="cd-item">
+            <span id="cd-days" class="cd-num">00</span>
+            <span class="cd-label">Dias</span>
+          </div>
+          <div class="cd-item">
+            <span id="cd-hours" class="cd-num">00</span>
+            <span class="cd-label">Horas</span>
+          </div>
+          <div class="cd-item">
+            <span id="cd-mins" class="cd-num">00</span>
+            <span class="cd-label">Min</span>
+          </div>
+          <div class="cd-item">
+            <span id="cd-secs" class="cd-num">00</span>
+            <span class="cd-label">Seg</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. ABERTURA -->
+    <section id="screen-gift" class="card hidden">
+      <button id="gift-btn" class="gift-btn" type="button" aria-label="Abrir prenda">
+        <svg class="gift-svg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Caixa -->
+          <rect x="28" y="66" width="104" height="76" rx="12" fill="#C93B3B"/>
+          <rect x="70" y="66" width="20" height="76" fill="#E6C27A"/>
+          <!-- Tampa e Laço -->
+          <g id="gift-lid">
+            <rect x="20" y="48" width="120" height="24" rx="8" fill="#DF4F4F"/>
+            <rect x="70" y="48" width="20" height="24" fill="#F5DDA3"/>
+            <path d="M80 48C66 28 46 30 48 44C49 51 64 51 80 48Z" fill="#F5DDA3"/>
+            <path d="M80 48C94 28 114 30 112 44C111 51 96 51 80 48Z" fill="#E6C27A"/>
+            <circle cx="80" cy="48" r="7" fill="#FFF2CA"/>
+          </g>
+        </svg>
+      </button>
+      <h2 id="gift-greeting" class="greeting-title"></h2>
+      <p>Toca na caixa para começar a tua surpresa ✨</p>
+    </section>
+
+    <!-- 2. QUIZ -->
+    <section id="screen-quiz" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="quiz-step-label">Pergunta 1 de 5</span>
+          <span id="quiz-pct">20%</span>
+        </div>
+        <div class="progress-track">
+          <div id="quiz-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <h2 id="quiz-question" class="quiz-question"></h2>
+      <div id="quiz-options" class="quiz-options"></div>
+    </section>
+
+    <!-- 3. RESULTADO + ENVELOPE -->
+    <section id="screen-result" class="card hidden">
+      <span class="result-badge">O teu perfil de Natal ✨</span>
+      <h2 id="result-title" class="result-title"></h2>
+      <p id="result-desc" class="result-desc"></p>
+
+      <div class="envelope-prompt">
+        <button id="envelope-btn" class="envelope-btn" type="button" aria-label="Abrir carta">
+          <svg width="112" height="78" viewBox="0 0 112 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="6" width="104" height="66" rx="10" fill="#C93B3B" stroke="#F5DDA3" stroke-width="2.5"/>
+            <path d="M6 10L56 46L106 10" stroke="#F5DDA3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="56" cy="44" r="9" fill="#E6C27A"/>
+            <text x="56" y="48" text-anchor="middle" font-size="10" fill="#5A1515">♥</text>
+          </svg>
+        </button>
+        <p class="envelope-label">Tens uma carta</p>
+        <p style="font-size: 0.85rem; margin-top: 4px;">Clica no envelope para abrir ✉️</p>
+      </div>
+    </section>
+
+    <!-- 4. CARTA -->
+    <section id="screen-letter" class="card hidden letter-stage">
+      <div id="envelope-anim-box" class="envelope-anim-box">
+        <div class="env-back"></div>
+        <div class="env-paper-preview"></div>
+        <div class="env-flap"></div>
+        <div class="env-front"></div>
+      </div>
+
+      <article id="letter-paper" class="letter-paper">
+        <p id="letter-greeting" class="letter-greeting"></p>
+        <div id="letter-body"></div>
+        <p id="letter-closing" style="margin-top: 16px;"></p>
+        <p id="letter-signature" class="letter-sign"></p>
+      </article>
+
+      <div class="letter-actions">
+        <button id="close-letter-btn" class="btn-primary btn-gold" type="button">Fechar carta</button>
+      </div>
+    </section>
+
+    <!-- 5. FINAL -->
+    <section id="screen-final" class="card hidden">
+      <h2 id="final-title" class="final-title"></h2>
+      <p id="final-sub" class="final-sub"></p>
+      <button id="replay-btn" class="btn-primary" type="button">Ver outra vez</button>
+    </section>
+  </main>
+
+  <script>
+    /* ENCRYPTED_DATA_START */
+    const ENCRYPTED_DATA = {
+      passHash: "c5481076a91f34f330649da21f2828032e95b5478933bb4036d6caf2467b5c9b",
+      salt: "b5YVeoR5iaW5S3wKpl2E9Q==",
+      iv: "oI1pVm+cacHO3clW",
+      iterations: 150000,
+      ciphertext: "+U+CJ1/R/po9S6Z80RCGv4VWNXUGfm8ZPzOIVMEPnqXZUzfDLC8SJ/NS0GYuyPspvljM0jRc2wbyT9Preuzef0wmfDOBDFsiFuvTp+98AgWypIgzkVc2cjDIxBxj63deG1kfYKmKun9Uq9s77g0d3riyR+IgkFAxyl5slVSV6DimaqFze+tOgCul+C7dNdY8UsdGdP+oW9b44EV9rFRUtLi7yAXaF2d4s300A8F6l461z3qffJVnCgCeaklZRpbFkU9JX50XNhlixkzwwOvqRuw5ec3HUOzMmxSxlD2U3GQiGPO154p/1uxyKBhrNd7nvK/r50tsoSWTs8jDeDC9Aa0F32GQZl0BH8JBIi7SX4CMiUFYKaVOdSot8M1y8H8J+3N3rU6eP7WQ/gjwZyNzOYD4alY9Z0MDNynk+yqY/gEI4ewSRs5A6hP53BbMzZleg9zr/k1iHp+AQigledjSktueQLYQtUZW9vE2ec/1bOhBeaivE61UGJDNDeYA3FlZr334EVpojA6i/mqlurnHwUrXOGf/c5ei3W+NcOspesUtrHlH4BJqmCS7xeqsYZ3RbeqF5f0yvaSAl/B4HXSOowYrlowoF/76GF343aYSP2PnP8M+J12uVIhdWcxjW3I6s9aXWyZJhnh1ONPs11LTat+EdYgEu4c+yyIdIaOjwGQ3IUsDA7dPwOED9VK3oFRBJT6LvV/QXQKI8gmoTZ83or7Uwl8RT1kmXFv9KEM6XXrSnc1+uEQ4UfZ2Q5yUeNXpkAitaLdW4cetWvG2GhPrmGBQjp3kXuxLJqh3L6FiZbT0O4i8boumC5b1JiwL1XRpHGh+23VNTgapi04ShgUnAXhb+S6KD8h950rXwCTgTAQXX8ClAbKhsJKeTkNCfyFSP8TLbu7QeIYJpeULU8ggvypF+ycV3Op1uLgFZmkiohNkEfXxvoWXyI7+7srdiupkCYaaOTdEvfYXvCvPkovFbrc8VqzTqlfsiRX9ut2S/uFfulCjzld+0WWpO73v7OImsUZwBGy2/1w6PZ9HYNmGSe8uNAkZQf2INLMA7aIQK5SGyutfaBzSwdRpJcB/Hb/YYC1f4k6WfiC84ecretWl6hRtqBqDJGft13V6tv91aGH9NknjQQf2ZGViOEe4xklDog6ywFFoJG4uL0Z07W++e3wdEz/8VxZo4vi9qHel6lb59io="
+    };
+    /* ENCRYPTED_DATA_END */
+
+    // ---------- Utilitários ----------
+    const $ = (id) => document.getElementById(id);
+
+    const screens = {
+      entry: $('screen-entry'),
+      gift: $('screen-gift'),
+      quiz: $('screen-quiz'),
+      result: $('screen-result'),
+      letter: $('screen-letter'),
+      final: $('screen-final')
+    };
+
+    let unlockedContent = null;
+    let countdownTimer = null;
+    let snowBoost = false;
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, el]) => {
+        if (key === name) {
+          el.classList.remove('hidden');
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = '';
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function isTestMode() {
+      return window.location.hash.trim().toLowerCase() === '#teste';
+    }
+
+    function updateTestBadge() {
+      $('test-badge').classList.toggle('hidden', !isTestMode());
+    }
+
+    // ---------- Data/Hora em Europe/Lisbon via Intl ----------
+    function getLisbonParts(date) {
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Lisbon',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type !== 'literal') parts[p.type] = Number(p.value);
+      }
+      return parts;
+    }
+
+    function getLisbonChristmasUtcMs() {
+      // Calcula o instante UTC exato de 2026-12-25 00:00:00 no fuso Europe/Lisbon
+      let guess = Date.UTC(2026, 11, 25, 0, 0, 0);
+      for (let i = 0; i < 2; i++) {
+        const p = getLisbonParts(new Date(guess));
+        const hour = p.hour === 24 ? 0 : p.hour;
+        const asUtc = Date.UTC(p.year, p.month - 1, p.day, hour, p.minute, p.second);
+        guess += (Date.UTC(2026, 11, 25, 0, 0, 0) - asUtc);
+      }
+      return guess;
+    }
+
+    const TARGET_UTC_MS = getLisbonChristmasUtcMs();
+
+    function isChristmasTimeInLisbon() {
+      return Date.now() >= TARGET_UTC_MS;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function startCountdown() {
+      $('countdown-box').classList.remove('hidden');
+      if (countdownTimer) clearInterval(countdownTimer);
+
+      const tick = () => {
+        const diff = TARGET_UTC_MS - Date.now();
+        if (diff <= 0) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          $('cd-days').textContent = '00';
+          $('cd-hours').textContent = '00';
+          $('cd-mins').textContent = '00';
+          $('cd-secs').textContent = '00';
+          $('countdown-box').classList.add('hidden');
+          const msg = $('feedback-msg');
+          msg.classList.remove('error');
+          msg.textContent = 'Já é Natal! Escreve a palavra-passe 🎁';
+          return;
+        }
+
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+
+        $('cd-days').textContent = pad2(days);
+        $('cd-hours').textContent = pad2(hours);
+        $('cd-mins').textContent = pad2(mins);
+        $('cd-secs').textContent = pad2(secs);
+      };
+
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    // ---------- Web Crypto (SHA-256 + PBKDF2 + AES-GCM) ----------
+    function fromBase64(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function toHex(buffer) {
+      return Array.from(new Uint8Array(buffer))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return toHex(digest);
+    }
+
+    async function decryptContent(password) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+
+      const aesKey = await crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: fromBase64(ENCRYPTED_DATA.salt),
+          iterations: ENCRYPTED_DATA.iterations,
+          hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+
+      const decrypted = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: fromBase64(ENCRYPTED_DATA.iv) },
+        aesKey,
+        fromBase64(ENCRYPTED_DATA.ciphertext)
+      );
+
+      return JSON.parse(new TextDecoder().decode(decrypted));
+    }
+
+    // ---------- Submissão da Palavra-Passe ----------
+    $('pass-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = $('pass-input').value;
+      const normalized = raw.trim().toLowerCase();
+      const feedback = $('feedback-msg');
+
+      if (!normalized) return;
+
+      const hash = await sha256Hex(normalized);
+      if (hash !== ENCRYPTED_DATA.passHash) {
+        feedback.classList.add('error');
+        feedback.textContent = 'Hmm, não é essa... 🤔';
+        const lockWrap = $('lock-wrap');
+        lockWrap.classList.remove('shake');
+        void lockWrap.offsetWidth;
+        lockWrap.classList.add('shake');
+        return;
+      }
+
+      if (!isTestMode() && !isChristmasTimeInLisbon()) {
+        feedback.classList.remove('error');
+        feedback.textContent = 'Ainda não é Natal... volta à meia-noite 🎅';
+        startCountdown();
+        return;
+      }
+
+      try {
+        unlockedContent = await decryptContent(normalized);
+      } catch (err) {
+        feedback.classList.add('error');
+        feedback.textContent = 'Não foi possível abrir a prenda. Tenta novamente.';
+        return;
+      }
+
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+
+      feedback.classList.remove('error');
+      feedback.textContent = '';
+      $('lock-wrap').classList.add('lock-open');
+
+      populateDecryptedContent();
+
+      setTimeout(() => {
+        showScreen('gift');
+      }, 650);
+    });
+
+    function populateDecryptedContent() {
+      $('gift-greeting').textContent = unlockedContent.greeting;
+      $('letter-greeting').textContent = unlockedContent.letterGreeting;
+
+      const bodyEl = $('letter-body');
+      bodyEl.innerHTML = '';
+      unlockedContent.letterParagraphs.forEach((pText) => {
+        const p = document.createElement('p');
+        p.textContent = pText;
+        bodyEl.appendChild(p);
+      });
+
+      $('letter-closing').textContent = unlockedContent.letterClosing;
+      $('letter-signature').textContent = unlockedContent.signature;
+      $('final-title').textContent = unlockedContent.finalTitle;
+      $('final-sub').textContent = unlockedContent.finalSubtitle;
+    }
+
+    // ---------- 1. Abertura da Prenda ----------
+    $('gift-btn').addEventListener('click', () => {
+      const btn = $('gift-btn');
+      if (btn.classList.contains('gift-opened')) return;
+      btn.classList.add('gift-opened');
+      setTimeout(() => {
+        startQuiz();
+        showScreen('quiz');
+      }, 650);
+    });
+
+    // ---------- 2. Quiz (5 perguntas) ----------
+    const QUIZ_QUESTIONS = [
+      {
+        question: 'Qual é o teu filme de Natal favorito?',
+        options: [
+          { label: '🏠 Sozinho em Casa (clássico obrigatório!)', key: 'classic' },
+          { label: '💘 Love Actually (bem romântico)', key: 'romantic' },
+          { label: '💚 O Grinch (para dar umas boas gargalhadas)', key: 'funny' },
+          { label: '🛋️ Qualquer um, desde que haja manta quentinha', key: 'cozy' }
+        ]
+      },
+      {
+        question: 'Qual é a tua bebida quente de eleição?',
+        options: [
+          { label: '🍫 Chocolate quente com marshmallows', key: 'choco' },
+          { label: '🍵 Chá quentinho com canela', key: 'tea' },
+          { label: '☕ Café com leite bem cremoso', key: 'coffee' },
+          { label: '🍎 Bebida quente com especiarias', key: 'spiced' }
+        ]
+      },
+      {
+        question: 'O que mais gostas no Natal?',
+        options: [
+          { label: '✨ As luzinhas e a decoração por todo o lado', key: 'lights' },
+          { label: '🍪 A comida e os doces de Natal', key: 'food' },
+          { label: '🤗 O tempo com quem mais gosto', key: 'people' },
+          { label: '🎶 A música e o ambiente acolhedor', key: 'vibe' }
+        ]
+      },
+      {
+        question: 'Que tipo de música combina mais contigo no inverno?',
+        options: [
+          { label: '🎄 Clássicos de Natal bem nostálgicos', key: 'xmas' },
+          { label: '🎤 Pop alegre para cantar alto', key: 'pop' },
+          { label: '🎸 Acústico calminho à lareira', key: 'acoustic' },
+          { label: '🎧 Um bocadinho de tudo conforme o humor', key: 'mix' }
+        ]
+      },
+      {
+        question: 'O que mais queres para o próximo ano?',
+        options: [
+          { label: '✈️ Muitas viagens e aventuras novas', key: 'travel' },
+          { label: '🕊️ Paz, saúde e dias felizes', key: 'peace' },
+          { label: '😂 Rir muito e criar memórias bonitas', key: 'laugh' },
+          { label: '💫 Estar mais perto de quem importa', key: 'close' }
+        ]
+      }
+    ];
+
+    let quizIndex = 0;
+    let quizAnswers = [];
+    let quizLocked = false;
+
+    function startQuiz() {
+      quizIndex = 0;
+      quizAnswers = [];
+      quizLocked = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = QUIZ_QUESTIONS[quizIndex];
+      const total = QUIZ_QUESTIONS.length;
+      const pct = Math.round(((quizIndex + 1) / total) * 100);
+
+      $('quiz-step-label').textContent = `Pergunta ${quizIndex + 1} de ${total}`;
+      $('quiz-pct').textContent = `${pct}%`;
+      $('quiz-progress-fill').style.width = `${pct}%`;
+      $('quiz-question').textContent = q.question;
+
+      const optWrap = $('quiz-options');
+      optWrap.innerHTML = '';
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          if (quizLocked) return;
+          quizLocked = true;
+          btn.classList.add('selected');
+          quizAnswers.push(opt.key);
+
+          setTimeout(() => {
+            quizIndex += 1;
+            quizLocked = false;
+            if (quizIndex < QUIZ_QUESTIONS.length) {
+              renderQuizQuestion();
+            } else {
+              buildQuizResult();
+              showScreen('result');
+            }
+          }, 340);
+        });
+        optWrap.appendChild(btn);
+      });
+    }
+
+    // ---------- 3. Resultado personalizado ----------
+    function buildQuizResult() {
+      const drink = quizAnswers[1];
+      const wish = quizAnswers[4];
+
+      const drinkProfiles = {
+        choco: {
+          title: 'Tu és o Chocolate Quente: acolhedora, doce e a pessoa que torna tudo melhor',
+          desc: 'Tens aquele dom raro de aquecer o dia de quem fala contigo. Com a tua boa energia, qualquer conversa à distância parece logo mais perto.'
+        },
+        tea: {
+          title: 'Tu és o Chá com Canela: serena, luminosa e impossível de não adorar',
+          desc: 'Trazes calma, charme e um sorriso fácil. És daquelas pessoas que fazem falta mesmo quando estão só a alguns ecrãs de distância.'
+        },
+        coffee: {
+          title: 'Tu és o Café Cremoso: cheia de energia boa, divertida e inesquecível',
+          desc: 'Dás vida a qualquer momento e transformas dias normais em memórias ótimas — especialmente quando há espaço para rir um bocadinho.'
+        },
+        spiced: {
+          title: 'Tu és a Magia de Natal: especial, vibrante e cheia de surpresas boas',
+          desc: 'Misturas o melhor do espírito natalício: carinho, humor e uma presença que ilumina qualquer inverno.'
+        }
+      };
+
+      const wishNotes = {
+        travel: ' Que o novo ano te leve a sítios incríveis!',
+        peace: ' Que o novo ano seja cheio de tranquilidade e sorrisos!',
+        laugh: ' Que não faltem gargalhadas no próximo ano!',
+        close: ' E que o próximo ano encurte todas as distâncias!'
+      };
+
+      const profile = drinkProfiles[drink] || drinkProfiles.choco;
+      $('result-title').textContent = profile.title;
+      $('result-desc').textContent = profile.desc + (wishNotes[wish] || '');
+    }
+
+    // ---------- 4. Carta ----------
+    $('envelope-btn').addEventListener('click', () => {
+      showScreen('letter');
+      const box = $('envelope-anim-box');
+      const paper = $('letter-paper');
+      box.classList.remove('opening');
+      paper.classList.remove('visible');
+
+      requestAnimationFrame(() => {
+        setTimeout(() => box.classList.add('opening'), 120);
+        setTimeout(() => paper.classList.add('visible'), 520);
+      });
+    });
+
+    $('close-letter-btn').addEventListener('click', () => {
+      snowBoost = true;
+      updateSnowDensity();
+      showScreen('final');
+    });
+
+    // ---------- 5. Final / Ver outra vez ----------
+    $('replay-btn').addEventListener('click', () => {
+      snowBoost = false;
+      updateSnowDensity();
+      $('gift-btn').classList.remove('gift-opened');
+      showScreen('gift');
+    });
+
+    // ---------- Neve leve em Canvas ----------
+    const canvas = $('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      updateSnowDensity();
+    }
+
+    function createFlake(randomY = false) {
+      const speedMult = snowBoost ? 1.7 : 1;
+      return {
+        x: Math.random() * canvas.width,
+        y: randomY ? Math.random() * canvas.height : -10,
+        r: (Math.random() * 2.4 + 1.1) * (snowBoost ? 1.12 : 1),
+        vy: (Math.random() * 0.95 + 0.45) * speedMult,
+        vx: (Math.random() - 0.5) * 0.55,
+        alpha: Math.random() * 0.55 + 0.35
+      };
+    }
+
+    function updateSnowDensity() {
+      if (reducedMotion) {
+        flakes = [];
+        return;
+      }
+      const isMobile = canvas.width < 640;
+      const target = snowBoost ? (isMobile ? 95 : 140) : (isMobile ? 40 : 68);
+      while (flakes.length < target) flakes.push(createFlake(true));
+      if (flakes.length > target) flakes.length = target;
+    }
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.vy * (snowBoost ? 1.25 : 1);
+        f.x += f.vx + Math.sin(f.y * 0.012) * 0.22;
+
+        if (f.y > canvas.height + 8) {
+          flakes[i] = createFlake(false);
+        }
+        if (f.x > canvas.width + 8) f.x = -8;
+        if (f.x < -8) f.x = canvas.width + 8;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('hashchange', updateTestBadge);
+    resizeCanvas();
+    updateTestBadge();
+    if (!reducedMotion) animateSnow();
+
+    // ---------- Música opcional (Web Audio API, sem ficheiros externos) ----------
+    let audioCtx = null;
+    let musicPlaying = false;
+    let noteTimer = null;
+    let noteStep = 0;
+
+    // Melodia suave estilo caixa de música ("We Wish You a Merry Christmas")
+    const MELODY = [
+      [392.0, 0.36], [523.25, 0.36], [523.25, 0.2], [587.33, 0.2], [523.25, 0.2], [493.88, 0.2],
+      [440.0, 0.36], [440.0, 0.36], [440.0, 0.36],
+      [587.33, 0.36], [587.33, 0.2], [659.25, 0.2], [587.33, 0.2], [523.25, 0.2],
+      [493.88, 0.36], [392.0, 0.36], [392.0, 0.36],
+      [659.25, 0.36], [659.25, 0.2], [698.46, 0.2], [659.25, 0.2], [587.33, 0.2],
+      [523.25, 0.36], [440.0, 0.36], [392.0, 0.2], [392.0, 0.2],
+      [440.0, 0.36], [587.33, 0.36], [493.88, 0.36], [523.25, 0.72]
+    ];
+
+    function playNextNote() {
+      if (!musicPlaying || !audioCtx) return;
+      const [freq, dur] = MELODY[noteStep % MELODY.length];
+      noteStep += 1;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur * 0.95);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+
+      noteTimer = setTimeout(playNextNote, dur * 1000);
+    }
+
+    $('music-toggle').addEventListener('click', () => {
+      if (!musicPlaying) {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        musicPlaying = true;
+        $('music-icon').textContent = '🔊';
+        $('music-label').textContent = 'Som ativo';
+        playNextNote();
+      } else {
+        musicPlaying = false;
+        if (noteTimer) clearTimeout(noteTimer);
+        $('music-icon').textContent = '🎵';
+        $('music-label').textContent = 'Música';
+      }
+    });
+  </script>
+</body>
+</html>
