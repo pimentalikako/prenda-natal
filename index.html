@@ -91,11 +91,11 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 150px;
+      height: 210px;
       z-index: 2;
       pointer-events: none;
       overflow: hidden;
-      opacity: 0.92;
+      opacity: 0.96;
     }
 
     .winter-scene svg {
@@ -244,13 +244,13 @@
     .card {
       position: relative;
       width: 100%;
-      max-width: 465px;
+      max-width: 500px;
       background: var(--bg-card);
-      border: 1px solid rgba(250, 228, 173, 0.26);
-      border-radius: var(--radius);
-      padding: 34px 22px 28px;
-      box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(250, 228, 173, 0.3);
+      border-radius: 28px;
+      padding: 38px 24px 32px;
+      box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
       text-align: center;
       animation: cardIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
@@ -258,13 +258,13 @@
     /* Raminho de azevinho fofinho no topo do cartão */
     .card-holly {
       position: absolute;
-      top: -16px;
+      top: -20px;
       left: 50%;
       transform: translateX(-50%);
-      width: 64px;
-      height: 32px;
+      width: 82px;
+      height: 40px;
       pointer-events: none;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
     }
 
     .hidden {
@@ -295,9 +295,9 @@
 
     /* Ecrã de Entrada / Cadeado */
     .lock-wrap {
-      width: 100px;
-      height: 108px;
-      margin: 4px auto 12px;
+      width: 112px;
+      height: 120px;
+      margin: 4px auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -310,9 +310,9 @@
     }
 
     .lock-svg {
-      width: 88px;
-      height: 98px;
-      filter: drop-shadow(0 10px 20px rgba(232, 195, 116, 0.3));
+      width: 102px;
+      height: 112px;
+      filter: drop-shadow(0 12px 24px rgba(232, 195, 116, 0.35));
       transition: transform 0.35s ease;
     }
 
@@ -510,9 +510,9 @@
     }
 
     .gift-svg {
-      width: 164px;
-      height: 164px;
-      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.48));
+      width: 192px;
+      height: 192px;
+      filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.5));
     }
 
     #gift-lid {
@@ -914,10 +914,49 @@
     }
 
     .santa-svg {
-      width: 138px;
-      height: 138px;
-      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.42));
+      width: 176px;
+      height: 176px;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
       animation: gentleFloat 3.2s ease-in-out infinite;
+    }
+
+    /* Transição com coração a aumentar na tela */
+    .heart-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .heart-overlay.active {
+      opacity: 1;
+    }
+
+    .heart-overlay.fade-out {
+      opacity: 0;
+    }
+
+    .heart-grow-svg {
+      width: 140px;
+      height: 140px;
+      filter: drop-shadow(0 0 32px rgba(227, 82, 82, 0.75));
+      transform: scale(0.15);
+    }
+
+    .heart-overlay.active .heart-grow-svg {
+      animation: heartExpand 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes heartExpand {
+      0% { transform: scale(0.15); opacity: 0.7; }
+      38% { transform: scale(1.35); opacity: 1; }
+      55% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(22); opacity: 0.96; }
     }
 
     .santa-wave-arm {
@@ -951,7 +990,7 @@
         font-size: 2.7rem;
       }
       .winter-scene {
-        height: 185px;
+        height: 250px;
       }
     }
 
@@ -980,45 +1019,75 @@
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
 
-  <!-- Trenó do Pai Natal com rena no céu -->
-  <div class="santa-sleigh" aria-hidden="true">
-    <svg width="170" height="58" viewBox="0 0 170 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Trenó -->
-      <path d="M18 42 C24 48, 52 48, 62 42" stroke="#f8dd96" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M22 36 H58 L54 24 H28 L22 36 Z" fill="#c93838" stroke="#f8dd96" stroke-width="1.5"/>
-      <!-- Pai Natal no trenó -->
-      <circle cx="40" cy="19" r="5.5" fill="#ffd8be"/>
-      <path d="M34 17 Q40 8 47 16 Z" fill="#e35252"/>
-      <circle cx="48" cy="15" r="2" fill="#ffffff"/>
-      <!-- Rédeas -->
-      <path d="M58 28 Q84 32 108 26" stroke="#fae4ad" stroke-width="1.2" stroke-dasharray="3 2"/>
-      <!-- Rena -->
-      <ellipse cx="122" cy="30" rx="13" ry="7.5" fill="#a67449"/>
-      <circle cx="136" cy="23" r="6" fill="#a67449"/>
-      <path d="M134 17 L131 9 M134 13 L137 11 M138 17 L141 9" stroke="#f8dd96" stroke-width="1.6" stroke-linecap="round"/>
-      <!-- Nariz vermelho brilhante do Rodolfo -->
-      <circle cx="143" cy="24" r="2.6" fill="#ff4d4d"/>
-      <!-- Pernas -->
-      <path d="M114 36 L109 45 M129 36 L136 44" stroke="#8a5d38" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Transição com coração a crescer na tela -->
+  <div id="heart-transition" class="heart-overlay hidden" aria-hidden="true">
+    <svg class="heart-grow-svg" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="heartGrad" cx="45%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ff7a8a"/>
+          <stop offset="55%" stop-color="#d93848"/>
+          <stop offset="100%" stop-color="#9e1b2c"/>
+        </radialGradient>
+      </defs>
+      <path d="M60 102 C60 102 10 70 10 34 C10 16 24 6 38 6 C48 6 56 12 60 20 C64 12 72 6 82 6 C96 6 110 16 110 34 C110 70 60 102 60 102 Z" fill="url(#heartGrad)" stroke="#fae4ad" stroke-width="2.5"/>
     </svg>
   </div>
 
-  <!-- Bolas de Natal pendentes -->
+  <!-- Trenó do Pai Natal com rena no céu (maior e mais nítido) -->
+  <div class="santa-sleigh" aria-hidden="true">
+    <svg width="240" height="82" viewBox="0 0 240 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Estrelinhas de rasto -->
+      <circle cx="10" cy="48" r="2" fill="#fae4ad" opacity="0.6"/>
+      <circle cx="22" cy="54" r="1.5" fill="#fff4d6" opacity="0.45"/>
+      <!-- Trenó -->
+      <path d="M26 58 C34 67, 74 67, 88 58" stroke="#f8dd96" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M32 50 H82 L76 34 H40 L32 50 Z" fill="#c93838" stroke="#f8dd96" stroke-width="2"/>
+      <!-- Pai Natal no trenó -->
+      <circle cx="56" cy="26" r="7.5" fill="#ffd8be"/>
+      <path d="M47 23 Q56 10 66 22 Z" fill="#e35252"/>
+      <circle cx="67" cy="20" r="2.8" fill="#ffffff"/>
+      <path d="M49 28 Q56 35 63 28" fill="#ffffff"/>
+      <!-- Rédeas -->
+      <path d="M82 39 Q118 45 152 36" stroke="#fae4ad" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <!-- Rena -->
+      <ellipse cx="172" cy="42" rx="18" ry="10.5" fill="#b47e50"/>
+      <circle cx="192" cy="32" r="8.5" fill="#b47e50"/>
+      <path d="M189 24 L185 12 M189 18 L193 15 M195 24 L199 12" stroke="#f8dd96" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="201" cy="33" r="3.6" fill="#ff4d4d"/>
+      <path d="M161 50 L154 63 M182 50 L191 62" stroke="#96663d" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Bolas de Natal pendentes (maiores e com brilho 3D) -->
   <div class="ornament left" aria-hidden="true">
-    <svg width="36" height="72" viewBox="0 0 36 72" fill="none">
-      <line x1="18" y1="0" x2="18" y2="30" stroke="rgba(250,228,173,0.55)" stroke-width="1.5"/>
-      <rect x="13" y="28" width="10" height="5" rx="1.5" fill="#e8c374"/>
-      <circle cx="18" cy="48" r="15" fill="#c93838" stroke="#fae4ad" stroke-width="1.5"/>
-      <path d="M9 48 Q18 42 27 48" stroke="#fae4ad" stroke-width="1.5" fill="none"/>
-      <circle cx="13" cy="42" r="2.5" fill="rgba(255,255,255,0.35)"/>
+    <svg width="54" height="104" viewBox="0 0 54 104" fill="none">
+      <defs>
+        <radialGradient id="ornRed" cx="35%" cy="30%" r="68%">
+          <stop offset="0%" stop-color="#ff7676"/>
+          <stop offset="60%" stop-color="#c93838"/>
+          <stop offset="100%" stop-color="#7c1919"/>
+        </radialGradient>
+      </defs>
+      <line x1="27" y1="0" x2="27" y2="40" stroke="rgba(250,228,173,0.65)" stroke-width="2"/>
+      <rect x="20" y="38" width="14" height="7" rx="2" fill="#e8c374"/>
+      <circle cx="27" cy="68" r="22" fill="url(#ornRed)" stroke="#fae4ad" stroke-width="2"/>
+      <path d="M13 68 Q27 59 41 68" stroke="#fae4ad" stroke-width="2" fill="none"/>
+      <ellipse cx="19" cy="59" rx="4" ry="2.5" transform="rotate(-30 19 59)" fill="rgba(255,255,255,0.45)"/>
     </svg>
   </div>
   <div class="ornament right" aria-hidden="true">
-    <svg width="34" height="68" viewBox="0 0 34 68" fill="none">
-      <line x1="17" y1="0" x2="17" y2="28" stroke="rgba(250,228,173,0.55)" stroke-width="1.5"/>
-      <rect x="12" y="26" width="10" height="5" rx="1.5" fill="#f8dd96"/>
-      <circle cx="17" cy="45" r="14" fill="#d9a848" stroke="#fff4d6" stroke-width="1.5"/>
-      <text x="17" y="49" text-anchor="middle" font-size="11" fill="#fffcf4">★</text>
+    <svg width="50" height="98" viewBox="0 0 50 98" fill="none">
+      <defs>
+        <radialGradient id="ornGold" cx="35%" cy="30%" r="68%">
+          <stop offset="0%" stop-color="#fff3c4"/>
+          <stop offset="60%" stop-color="#e3b652"/>
+          <stop offset="100%" stop-color="#9e711b"/>
+        </radialGradient>
+      </defs>
+      <line x1="25" y1="0" x2="25" y2="38" stroke="rgba(250,228,173,0.65)" stroke-width="2"/>
+      <rect x="18" y="36" width="14" height="7" rx="2" fill="#f8dd96"/>
+      <circle cx="25" cy="64" r="20" fill="url(#ornGold)" stroke="#fff4d6" stroke-width="2"/>
+      <text x="25" y="70" text-anchor="middle" font-size="16" fill="#fffcf4">★</text>
     </svg>
   </div>
 
@@ -1338,10 +1407,10 @@
     /* ENCRYPTED_DATA_START */
     const ENCRYPTED_DATA = {
       passHash: "c5481076a91f34f330649da21f2828032e95b5478933bb4036d6caf2467b5c9b",
-      salt: "jBVs6zUdCsuJsK0c9sZ5YA==",
-      iv: "j/lghQgBeEfVmQ4D",
+      salt: "bupC6oVaxom9u4nuXtFuEg==",
+      iv: "N50w5DtxDXlKURnN",
       iterations: 150000,
-      ciphertext: "3pRGzzFd3nF06Jii8iMN7t0Ofb9++KW7E0fl9UEL89Ms1Bq0W9ItY/73pWEPcSDwM9yfytVrNWBiQZpKYZIQY1CmPXudpwZNspxeokUwjAzGrX62qciwUGyzH42UzzqJN8MZiQf0px27gh3X+F5ZwcBNHgXAYbcJPKExI6JLpsFNVYLmS/2q4IcXYiDKiAQ13zrMSL3QeCNCxLkeD8cbmhRZVodoMPUAs4Nu/mM2cNhvgB+PiZBiA8CwFjkoWrv6AWNXPK/5f5CH0UsxsiuuZQE31HZOZPtRrvqWmD8yXCg3dHXj6B5i36f5HbRf35jKhcBC3FE6MMZxfoD/yU71cACLpj0WFxiV5F76ncJo8X+yqoUxxRfIELq2bCzVIQ5zi8I7aXPu90ett6xN7h8qZa+bZdpVz7hJHEy/Fqm4eMfmaoOh2lR4l6zMAas3EjwtffBuKhhEggzvlrZa4b4Vkffg90cKYxwwIyCJ2XptmpOAsls/8pGLfZT0J0+GAhH3EY6tFBMaUQizkvC1JBy1MVyt5FLR2asoFmq0Q+ejw8SCYb6giMao+87AFgGZVleJeGtUG2YD+wh/rEcRsHwgAwKe9mKvfC9R83g9f1JTs3WMfFDLRd+QulEzePxQjOFXYiuc+Edd7b0t6CHgPOa0AtuZ7KhQgrKVPURW3k3sHixhnkGp5gZjUHiZzHhA0pWaiQL2WvSX5s7BfMGrVtfvXu4E996COnVa910cPh2OGw5426DkpAZ5RB96GpeiyhKU55GiQRrnXwD2W/uw7D0o44qad7RQBySrd4TYdITWiA3OWTRIAya9T4w/nDaWPnhextf4z13EsGj/LdXfYXqJNRsf7E3sTSdlQM8b6YNHMJ+Uofoq7hK/L2JNYWOYG829RPbDlQ2WWqOeEtruDJoDzgEWib1rUIvEd4Nhjeoy8M+mlbZKcn5aLPq5130AiMiGoKCiMfozxKZfS76EzTMzeN6NU2H6WItZzMObdOL05FN890mnDYNBk14T7WjX6MBtsshPun/mhjw5ItCqKXVm7h+YV45hjZcGnztiAM/G9ZkvN+5LQ5qv4JnDtxNFn0SFNJmwtWs9ILKQzoGdyM+7v/pPSOvtOPBVZn+XnSaVC0H7hJKAzI4ooPNvXGcFgPqRX4kegzTc74TGbOmwUDSu0IHziZwuLQ2jgTOeKzI7QkgLhPc="
+      ciphertext: "VEVRfOpyl014jPfXdGazbgVNYArFHFyVl0D8LHiXGB7lMIjq69T/lTLnqtltGCLvAOoqEqINzsAHbYdsS8rStkGlrM9f6spVPxkUTgqkggKsINEsLalNA+DuMYP09EvU9Nmkhgf81M4rIQxb3BgjFcBeK1IT+SuveH/fESq8gsXVyIESrEU3Cdk/RUXspVSCQQsB2hpuHYSOsNMpBKcbznmksFDy8tq4zZWPMCmM/urZICyiTU/PN2WZMBZf3qZ50l+phO2LaSxu5BXE7j34W5tMt5/sVVWtyjPs3ev2bnZcXtVlWSW09NN2KHk3t+EquICh+o0ElpcmfV8ngLqCV2UVOuYBQ6XLZn5tQ8MY7nx1ODqf/V6t2NrqbmQSuP39QK6YzWRg2VSRRYCTgG3csnJ60GgKAtMtpbnEjEow2UniD19QggC6ZjnM7qBYY/wtogPA/beVWgXgQvuk2r0vmojA15KSiA6k7edMKwhksWIZntzTRh6jflDI66y0RojPVb89piFnE2/PY30Am5c8Hz0Hly5h9T0yc2bjAARi6j9D+f+9IJVqvEQRGZ5FdAXH/t+OEVYK1obTvmewhf4N7tVq/BmgKBAH+OPHKIa0u1YC6a+tWE9AJAL40eSTb/0RuKK1m/He/WoC5/IW23V2g8AQ7K7fLi70aCBSUxykTWIeXNz24W2uRPoMXh9eXf76nE8gc4j5mO+nGqxIGl4ftkEUb6mR9y71/NWi6egteeoGPjFw24wPvk+jR5FQgLbA+m7a2JLt6F7mjVH/YxffOyVcqUAhxXWajzgsuduQSURMDDbj3eSdi1M+BCOinhWfFt+/+UbJJ5eMN4aqlI2k1sq1BFzrB2URSxmoThLAUMbIlDq/Sb6KJlJOqCTNQa3tVqhC2woaKyVim1EFWaW+udCLezEirJsBrxG1LGLTutQ7RP4rajSill2KgJ0ufSWtizpaCIBWdx259T5ZpA0y3rTbOGHUvC4eKSfYN+p4oWVbMb1u9T6N3AIPN1/L3ro6VxGHoZQ5J60L0x7Jdsq2CFwLNxYsn3DNNpeNZvfzZgxPgBUofPtVnOva5TqGdkCD+OY1y0/KXeL7tRV2Vuom3Z3RrhgbO279qBkrHzttZsBy7QGJCYKJX0FjkPTB8KPWM7jWAX8lGys718xTqwIXdOnAwFmfLy35WxJvTY9P23g4Rh4="
     };
     /* ENCRYPTED_DATA_END */
 
@@ -1631,13 +1700,27 @@
       feedback.classList.remove('error');
       feedback.textContent = '';
       $('lock-wrap').classList.add('lock-open');
-      spawnCenterSparkles($('lock-wrap'), 26);
+      spawnCenterSparkles($('lock-wrap'), 28);
 
       populateDecryptedContent();
 
+      const heartOverlay = $('heart-transition');
+      setTimeout(() => {
+        heartOverlay.classList.remove('hidden', 'fade-out');
+        void heartOverlay.offsetWidth;
+        heartOverlay.classList.add('active');
+        spawnSparkles(window.innerWidth / 2, window.innerHeight / 2, 32);
+      }, 360);
+
       setTimeout(() => {
         showScreen('gift');
-      }, 700);
+        heartOverlay.classList.add('fade-out');
+      }, 1350);
+
+      setTimeout(() => {
+        heartOverlay.classList.add('hidden');
+        heartOverlay.classList.remove('active', 'fade-out');
+      }, 1820);
     });
 
     function populateDecryptedContent() {
