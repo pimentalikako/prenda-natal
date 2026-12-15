@@ -979,6 +979,69 @@
       50% { transform: translateY(-2.5px); }
     }
 
+    /* Corações com mensagens a cair */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .falling-heart {
+      position: absolute;
+      top: -110px;
+      width: 92px;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      animation: heartFallDown linear forwards;
+      will-change: transform, opacity;
+    }
+
+    .falling-heart svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .falling-heart span {
+      position: relative;
+      z-index: 1;
+      color: #fffcf4;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      padding: 0 10px 6px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+      max-width: 78px;
+    }
+
+    @keyframes heartFallDown {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(-6deg) scale(0.85);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      50% {
+        transform: translate3d(var(--sway, 22px), 55vh, 0) rotate(6deg) scale(1);
+        opacity: 1;
+      }
+      90% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate3d(calc(var(--sway, 22px) * -0.5), 115vh, 0) rotate(-4deg) scale(0.95);
+        opacity: 0;
+      }
+    }
+
     @media (min-width: 600px) {
       .card {
         padding: 38px 32px 32px;
@@ -1018,6 +1081,7 @@
   <div class="sky-stars" id="sky-stars" aria-hidden="true"></div>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
+  <div id="hearts-layer" class="hearts-layer" aria-hidden="true"></div>
 
   <!-- Transição com coração a crescer na tela -->
   <div id="heart-transition" class="heart-overlay hidden" aria-hidden="true">
@@ -1504,22 +1568,55 @@
       spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, count);
     }
 
-    function spawnFallingHearts(count = 28) {
-      const colors = ['#ff5c8a', '#e35252', '#ff85a1', '#fae4ad'];
+    function spawnFallingHearts(count = 14) {
+      const layer = $('hearts-layer');
+      const phrases = [
+        'és fofa',
+        'és linda',
+        'és maravilhosa',
+        'és importante',
+        'és especial',
+        'és incrível'
+      ];
+      const palettes = [
+        ['#ff7597', '#d9385a'],
+        ['#ff8fa3', '#c93838'],
+        ['#f472b6', '#be185d'],
+        ['#fb7185', '#b91c1c']
+      ];
+
       for (let i = 0; i < count; i++) {
-        const fromTop = i < Math.ceil(count * 0.7);
-        sparkles.push({
-          isHeart: true,
-          x: Math.random() * spCanvas.width,
-          y: fromTop ? (-10 - Math.random() * 50) : (Math.random() * spCanvas.height * 0.45),
-          vx: (Math.random() - 0.5) * 0.8,
-          vy: 1.8 + Math.random() * 1.6,
-          size: 20 + Math.random() * 14,
-          sway: Math.random() * Math.PI * 2,
-          life: 1,
-          decay: 0.0016 + Math.random() * 0.0012,
-          color: colors[Math.floor(Math.random() * colors.length)]
-        });
+        const el = document.createElement('div');
+        el.className = 'falling-heart';
+        const leftPct = 6 + Math.random() * 78;
+        const duration = (4.6 + Math.random() * 2.6).toFixed(2);
+        const delay = (i * 0.22 + Math.random() * 0.25).toFixed(2);
+        const sway = ((Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 26)).toFixed(0);
+        const [c1, c2] = palettes[i % palettes.length];
+        const phrase = phrases[i % phrases.length];
+        const gradId = `hg_${Date.now()}_${i}`;
+
+        el.style.left = `${leftPct}%`;
+        el.style.setProperty('--sway', `${sway}px`);
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${delay}s`;
+
+        el.innerHTML = `
+          <svg viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${gradId}" x1="20" y1="10" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="${c1}"/>
+                <stop offset="100%" stop-color="${c2}"/>
+              </linearGradient>
+            </defs>
+            <path d="M60 102 C60 102 10 70 10 34 C10 16 24 6 38 6 C48 6 56 12 60 20 C64 12 72 6 82 6 C96 6 110 16 110 34 C110 70 60 102 60 102 Z" fill="url(#${gradId})" stroke="#fae4ad" stroke-width="2.5"/>
+          </svg>
+          <span>${phrase}</span>
+        `;
+
+        layer.appendChild(el);
+        const totalMs = (parseFloat(duration) + parseFloat(delay)) * 1000 + 200;
+        setTimeout(() => el.remove(), totalMs);
       }
     }
 
@@ -1721,7 +1818,7 @@
         feedback.classList.remove('error');
         feedback.textContent = 'Ainda não é Natal... volta à meia-noite 🎅';
         startCountdown();
-        spawnFallingHearts(24);
+        spawnFallingHearts(14);
         return;
       }
 
